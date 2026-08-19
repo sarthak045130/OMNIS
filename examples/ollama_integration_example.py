@@ -71,17 +71,17 @@ async def ollama_llm_model_func(
 
 
 async def ollama_embedding_async(texts: List[str]) -> List[List[float]]:
-    """Top-level embedding function using the native Ollama embed API.
-
-    Unlike the OpenAI-compatible /v1/embeddings endpoint (which Ollama does
-    not implement for all models), this calls /api/embed via the ``ollama``
-    Python client so it works with any model pulled from the Ollama registry.
-    """
+    """Top-level embedding function using the native Ollama embed API."""
     import ollama
+    import numpy as np
 
     client = ollama.AsyncClient(host=OLLAMA_HOST)
-    response = await client.embed(model=OLLAMA_EMBEDDING_MODEL, input=texts)
-    return response.embeddings
+    response = await client.embed(
+        model=OLLAMA_EMBEDDING_MODEL,
+        input=texts,
+    )
+
+    return np.array(response.embeddings)
 
 
 class OllamaRAGIntegration:
@@ -139,7 +139,7 @@ class OllamaRAGIntegration:
         try:
             print(f"🔢 Testing embedding model: {self.embedding_model}")
             vectors = await ollama_embedding_async(["hello world"])
-            if vectors and len(vectors[0]) > 0:
+            if len (vectors) > 0  and len(vectors[0]) > 0:
                 print(
                     f"✅ Embedding OK — dim={len(vectors[0])} "
                     f"(configured: {self.embedding_dim})"
@@ -238,7 +238,7 @@ class OllamaRAGIntegration:
         print("\n🔍 Running sample query …")
         result = await self.rag.aquery(
             "What embedding models are recommended for Ollama?",
-            mode="hybrid",
+            mode="naive",
         )
         print(f"Answer: {result[:400]}")
 
